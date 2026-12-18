@@ -18,31 +18,32 @@ package com.google.ai.sample.feature.chat
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.ai.client.generativeai.GenerativeModel
-import com.google.ai.client.generativeai.type.asTextOrNull
-import com.google.ai.client.generativeai.type.content
+import com.google.ai.sample.ai.AiClient
+import com.google.ai.sample.ai.AiMessage
+import com.google.ai.sample.ai.AiRole
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class ChatViewModel(
-    generativeModel: GenerativeModel
+    private val aiClient: AiClient
 ) : ViewModel() {
-    private val chat = generativeModel.startChat(
-        history = listOf(
-            content(role = "user") { text("Hello, I have 2 dogs in my house.") },
-            content(role = "model") { text("Great to meet you. What would you like to know?") }
-        )
+    private val history = mutableListOf(
+        AiMessage(AiRole.USER, "Hello, I have 2 dogs in my house."),
+        AiMessage(AiRole.MODEL, "Great to meet you. What would you like to know?")
     )
 
     private val _uiState: MutableStateFlow<ChatUiState> =
-        MutableStateFlow(ChatUiState(chat.history.map { content ->
-            // Map the initial messages
+        MutableStateFlow(ChatUiState(history.map { message ->
             ChatMessage(
-                text = content.parts.first().asTextOrNull() ?: "",
-                participant = if (content.role == "user") Participant.USER else Participant.MODEL,
-                isPending = false
+                text = message.text,
+                participant = if (message.role == AiRole.USER) {
+                    Participant.USER
+                } else {
+                    Participant.MODEL
+                },
+                isPending = false,
             )
         }))
     val uiState: StateFlow<ChatUiState> =
@@ -50,7 +51,6 @@ class ChatViewModel(
 
 
     fun sendMessage(userMessage: String) {
-        // Add a pending message
         _uiState.value.addMessage(
             ChatMessage(
                 text = userMessage,
@@ -58,22 +58,21 @@ class ChatViewModel(
                 isPending = true
             )
         )
+        history.add(AiMessage(AiRole.USER, userMessage))
 
         viewModelScope.launch {
             try {
-                val response = chat.sendMessage(userMessage)
+                val response = aiClient.chat(history)
 
                 _uiState.value.replaceLastPendingMessage()
-
-                response.text?.let { modelResponse ->
-                    _uiState.value.addMessage(
-                        ChatMessage(
-                            text = modelResponse,
-                            participant = Participant.MODEL,
-                            isPending = false
-                        )
+                history.add(AiMessage(AiRole.MODEL, response))
+                _uiState.value.addMessage(
+                    ChatMessage(
+                        text = response,
+                        participant = Participant.MODEL,
+                        isPending = false
                     )
-                }
+                )
             } catch (e: Exception) {
                 _uiState.value.replaceLastPendingMessage()
                 _uiState.value.addMessage(

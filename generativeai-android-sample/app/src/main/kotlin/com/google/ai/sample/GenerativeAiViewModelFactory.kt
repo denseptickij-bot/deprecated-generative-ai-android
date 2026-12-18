@@ -21,6 +21,10 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.CreationExtras
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.generationConfig
+import com.google.ai.sample.ai.AiMode
+import com.google.ai.sample.ai.CloudGenerativeAiProvider
+import com.google.ai.sample.ai.HybridAiClient
+import com.google.ai.sample.ai.UnavailableOfflineProvider
 import com.google.ai.sample.feature.chat.ChatViewModel
 import com.google.ai.sample.feature.multimodal.PhotoReasoningViewModel
 import com.google.ai.sample.feature.text.SummarizeViewModel
@@ -35,37 +39,32 @@ val GenerativeViewModelFactory = object : ViewModelProvider.Factory {
         }
 
         return with(viewModelClass) {
+            val createModel = {
+                GenerativeModel(
+                    modelName = "gemini-1.5-flash-latest",
+                    apiKey = BuildConfig.apiKey,
+                    generationConfig = config
+                )
+            }
+            val createClient = {
+                HybridAiClient(
+                    offline = UnavailableOfflineProvider(),
+                    cloud = CloudGenerativeAiProvider(createModel()),
+                    mode = AiMode.valueOf(BuildConfig.aiMode),
+                )
+            }
+
             when {
                 isAssignableFrom(SummarizeViewModel::class.java) -> {
-                    // Initialize a GenerativeModel with the `gemini-flash` AI model
-                    // for text generation
-                    val generativeModel = GenerativeModel(
-                        modelName = "gemini-1.5-flash-latest",
-                        apiKey = BuildConfig.apiKey,
-                        generationConfig = config
-                    )
-                    SummarizeViewModel(generativeModel)
+                    SummarizeViewModel(createClient())
                 }
 
                 isAssignableFrom(PhotoReasoningViewModel::class.java) -> {
-                    // Initialize a GenerativeModel with the `gemini-flash` AI model
-                    // for multimodal text generation
-                    val generativeModel = GenerativeModel(
-                        modelName = "gemini-1.5-flash-latest",
-                        apiKey = BuildConfig.apiKey,
-                        generationConfig = config
-                    )
-                    PhotoReasoningViewModel(generativeModel)
+                    PhotoReasoningViewModel(createClient())
                 }
 
                 isAssignableFrom(ChatViewModel::class.java) -> {
-                    // Initialize a GenerativeModel with the `gemini-flash` AI model for chat
-                    val generativeModel = GenerativeModel(
-                        modelName = "gemini-1.5-flash-latest",
-                        apiKey = BuildConfig.apiKey,
-                        generationConfig = config
-                    )
-                    ChatViewModel(generativeModel)
+                    ChatViewModel(createClient())
                 }
 
                 else ->

@@ -32,3 +32,21 @@ This sample showcases the following API capablilites:
 ## Documentation
 
 You can find the quick start documentation for the Android Generative AI API [here](https://ai.google.dev/tutorials/android_quickstart).
+
+## Hybrid AI routing
+
+The sample app routes text and chat requests through `HybridAiClient`:
+
+- `OFFLINE_FIRST` tries a local provider before cloud generation.
+- `CLOUD_FIRST` tries cloud generation before local generation.
+- `OFFLINE_ONLY` rejects requests that require a network and rejects image requests.
+- `CLOUD_ONLY` always uses the cloud provider.
+
+The default app configuration is `OFFLINE_FIRST`. Set the Gradle property `aiMode` to
+`CLOUD_FIRST`, `OFFLINE_ONLY`, or `CLOUD_ONLY` to select another route, for example
+`./gradlew :app:assembleDebug -PaiMode=CLOUD_ONLY`.
+
+The offline provider is an integration contract because Gemini Nano availability and ML Kit
+APIs vary by Android version and device. Replace `UnavailableOfflineProvider` in
+`GenerativeAiViewModelFactory` with an implementation that performs `availability()`, model
+download, text generation, streaming, and chat through the selected on-device runtime.

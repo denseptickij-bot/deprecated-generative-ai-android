@@ -19,8 +19,8 @@ package com.google.ai.sample.feature.multimodal
 import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.ai.client.generativeai.GenerativeModel
-import com.google.ai.client.generativeai.type.content
+import com.google.ai.sample.ai.AiClient
+import com.google.ai.sample.ai.AiRequest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -28,7 +28,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class PhotoReasoningViewModel(
-    private val generativeModel: GenerativeModel
+    private val aiClient: AiClient
 ) : ViewModel() {
 
     private val _uiState: MutableStateFlow<PhotoReasoningUiState> =
@@ -45,18 +45,11 @@ class PhotoReasoningViewModel(
 
         viewModelScope.launch(Dispatchers.IO) {
             try {
-                val inputContent = content {
-                    for (bitmap in selectedImages) {
-                        image(bitmap)
-                    }
-                    text(prompt)
-                }
-
                 var outputContent = ""
 
-                generativeModel.generateContentStream(inputContent)
+                aiClient.generateStream(AiRequest(prompt, selectedImages))
                     .collect { response ->
-                        outputContent += response.text
+                        outputContent += response
                         _uiState.value = PhotoReasoningUiState.Success(outputContent)
                     }
             } catch (e: Exception) {

@@ -46,7 +46,22 @@ The default app configuration is `OFFLINE_FIRST`. Set the Gradle property `aiMod
 `CLOUD_FIRST`, `OFFLINE_ONLY`, or `CLOUD_ONLY` to select another route, for example
 `./gradlew :app:assembleDebug -PaiMode=CLOUD_ONLY`.
 
-The offline provider is an integration contract because Gemini Nano availability and ML Kit
-APIs vary by Android version and device. Replace `UnavailableOfflineProvider` in
-`GenerativeAiViewModelFactory` with an implementation that performs `availability()`, model
-download, text generation, streaming, and chat through the selected on-device runtime.
+The offline provider uses ML Kit Prompt API (Gemini Nano). Device support and model availability
+vary: the first offline request downloads the model when the device reports it as downloadable.
+Text generation, streaming, and chat work offline; image requests use the cloud provider in
+`OFFLINE_FIRST` and `CLOUD_FIRST` modes and are rejected in `OFFLINE_ONLY` mode. Chat history is
+provided to the on-device model as a role-labeled text prompt.
+
+Run the app from this directory after adding an API key to `local.properties`:
+
+```properties
+apiKey=YOUR_API_KEY
+```
+
+```sh
+./gradlew :app:installDebug -PaiMode=CLOUD_ONLY
+```
+
+Choose any supported route by setting `-PaiMode=OFFLINE_FIRST`, `-PaiMode=CLOUD_FIRST`,
+`-PaiMode=OFFLINE_ONLY`, or `-PaiMode=CLOUD_ONLY`. `OFFLINE_ONLY` does not require an API key,
+but requires a device supported by Gemini Nano. The project requires JDK 17 and Android SDK 34.

@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.Flow
 
 interface OfflineAiProvider {
     suspend fun availability(): OfflineAvailability
+    suspend fun prepare(): OfflineAvailability = availability()
     suspend fun generate(request: AiRequest): String
     fun generateStream(request: AiRequest): Flow<String>
     suspend fun chat(messages: List<AiMessage>): String

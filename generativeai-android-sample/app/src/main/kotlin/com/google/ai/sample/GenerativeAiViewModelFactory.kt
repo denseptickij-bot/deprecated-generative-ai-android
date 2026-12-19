@@ -24,7 +24,7 @@ import com.google.ai.client.generativeai.type.generationConfig
 import com.google.ai.sample.ai.AiMode
 import com.google.ai.sample.ai.CloudGenerativeAiProvider
 import com.google.ai.sample.ai.HybridAiClient
-import com.google.ai.sample.ai.UnavailableOfflineProvider
+import com.google.ai.sample.ai.MlKitPromptAiProvider
 import com.google.ai.sample.feature.chat.ChatViewModel
 import com.google.ai.sample.feature.multimodal.PhotoReasoningViewModel
 import com.google.ai.sample.feature.text.SummarizeViewModel
@@ -48,7 +48,7 @@ val GenerativeViewModelFactory = object : ViewModelProvider.Factory {
             }
             val createClient = {
                 HybridAiClient(
-                    offline = UnavailableOfflineProvider(),
+                    offline = MlKitPromptAiProvider(),
                     cloud = CloudGenerativeAiProvider(createModel()),
                     mode = AiMode.valueOf(BuildConfig.aiMode),
                 )

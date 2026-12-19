@@ -30,7 +30,11 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
-        val aiMode = providers.gradleProperty("aiMode").orElse("OFFLINE_FIRST").get()
+        val aiMode = providers.gradleProperty("aiMode").orElse("OFFLINE_FIRST").get().uppercase()
+        val supportedAiModes = setOf("OFFLINE_FIRST", "CLOUD_FIRST", "OFFLINE_ONLY", "CLOUD_ONLY")
+        require(aiMode in supportedAiModes) {
+            "Invalid aiMode '$aiMode'. Choose one of: ${supportedAiModes.joinToString()}"
+        }
         buildConfigField("String", "aiMode", "\"$aiMode\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -94,4 +98,5 @@ dependencies {
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 
     implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
+    implementation("com.google.mlkit:genai-prompt:1.0.0")
 }

@@ -30,6 +30,8 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+        val aiMode = providers.gradleProperty("aiMode").orElse("OFFLINE_FIRST").get()
+        buildConfigField("String", "aiMode", "\"$aiMode\"")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {

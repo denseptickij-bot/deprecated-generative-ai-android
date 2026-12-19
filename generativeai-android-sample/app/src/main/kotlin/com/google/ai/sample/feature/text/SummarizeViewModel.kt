@@ -18,14 +18,15 @@ package com.google.ai.sample.feature.text
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.google.ai.client.generativeai.GenerativeModel
+import com.google.ai.sample.ai.AiClient
+import com.google.ai.sample.ai.AiRequest
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
 class SummarizeViewModel(
-    private val generativeModel: GenerativeModel
+    private val aiClient: AiClient
 ) : ViewModel() {
 
     private val _uiState: MutableStateFlow<SummarizeUiState> =
@@ -41,10 +42,8 @@ class SummarizeViewModel(
         viewModelScope.launch {
             // Non-streaming
             try {
-                val response = generativeModel.generateContent(prompt)
-                response.text?.let { outputContent ->
-                    _uiState.value = SummarizeUiState.Success(outputContent)
-                }
+                val response = aiClient.generate(AiRequest(prompt))
+                _uiState.value = SummarizeUiState.Success(response)
             } catch (e: Exception) {
                 _uiState.value = SummarizeUiState.Error(e.localizedMessage ?: "")
             }
@@ -59,9 +58,9 @@ class SummarizeViewModel(
         viewModelScope.launch {
             try {
                 var outputContent = ""
-                generativeModel.generateContentStream(prompt)
+                aiClient.generateStream(AiRequest(prompt))
                     .collect { response ->
-                        outputContent += response.text
+                        outputContent += response
                         _uiState.value = SummarizeUiState.Success(outputContent)
                     }
             } catch (e: Exception) {

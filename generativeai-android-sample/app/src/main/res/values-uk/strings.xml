@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Універсальний ШІ-агент</string>
+    <string name="action_go">Почати</string>
+    <string name="action_try">Спробувати</string>
+    <string name="menu_summarize_title">Створення тексту</string>
+    <string name="menu_summarize_description">Підсумовує текст і показує практичний результат</string>
+    <string name="menu_reason_title">Аналіз тексту та зображення</string>
+    <string name="menu_reason_description">Завантажуйте зображення та отримуйте відповідь ШІ</string>
+    <string name="menu_chat_title">Універсальний помічник</string>
+    <string name="menu_chat_description">Мережа, налагодження інтеграцій і синхронізація середовищ</string>
+    <string name="summarize_label">Текст</string>
+    <string name="summarize_hint">Введіть текст для підсумовування</string>
+    <string name="reason_label">Запит</string>
+    <string name="reason_hint">Завантажте зображення, а потім задайте питання</string>
+    <string name="add_image">Додати зображення</string>
+    <string name="chat_label">Повідомлення</string>
+    <string name="action_send">Надіслати</string>
+</resources>

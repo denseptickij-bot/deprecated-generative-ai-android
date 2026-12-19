@@ -62,6 +62,17 @@ class HybridAiClientTest {
     }
 
     @Test
+    fun cloudOnlyUsesCloudEvenWhenOfflineIsUnavailable() = runBlocking {
+        val client = HybridAiClient(
+            FakeOfflineProvider(availability = OfflineAvailability.UNAVAILABLE),
+            FakeCloudProvider(),
+            AiMode.CLOUD_ONLY,
+        )
+
+        assertEquals("cloud", client.generate(AiRequest("hello")))
+    }
+
+    @Test
     fun offlineFirstReturnsOfflineText() = runBlocking {
         val client = HybridAiClient(
             FakeOfflineProvider(),
@@ -97,6 +108,22 @@ class HybridAiClientTest {
             "offline",
             client.chat(listOf(AiMessage(AiRole.USER, "hello")))
         )
+    }
+
+    @Test
+    fun offlineOnlyReportsUnavailableProviderInsteadOfUsingCloud() = runBlocking {
+        val client = HybridAiClient(
+            FakeOfflineProvider(availability = OfflineAvailability.UNAVAILABLE),
+            FakeCloudProvider(),
+            AiMode.OFFLINE_ONLY,
+        )
+
+        try {
+            client.generate(AiRequest("hello"))
+            throw AssertionError("Expected offline-unavailable failure")
+        } catch (error: OfflineAiUnavailableException) {
+            assertEquals(OfflineAvailability.UNAVAILABLE, error.availability)
+        }
     }
 
     @Test

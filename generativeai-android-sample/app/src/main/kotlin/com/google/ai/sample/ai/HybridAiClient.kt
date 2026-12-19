@@ -160,7 +160,7 @@ class HybridAiClient(
         }
 
     private suspend fun ensureOfflineAvailable() {
-        val availability = offline.availability()
+        val availability = offline.prepare()
         if (availability != OfflineAvailability.AVAILABLE) {
             throw OfflineAiUnavailableException(availability)
         }

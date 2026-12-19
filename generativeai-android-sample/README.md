@@ -50,3 +50,11 @@ The offline provider is an integration contract because Gemini Nano availability
 APIs vary by Android version and device. Replace `UnavailableOfflineProvider` in
 `GenerativeAiViewModelFactory` with an implementation that performs `availability()`, model
 download, text generation, streaming, and chat through the selected on-device runtime.
+
+## Universal AI agent
+
+The chat client adds an environment-aware system instruction before each request. Ukrainian
+system locales receive Ukrainian technical assistance by default; other locales use English.
+The agent is designed for network setup, environment integration, conflict diagnostics, and
+safe fallback between cloud and local providers. Provider-specific models can be replaced
+through `AiProvider` and `HybridAiClient` without changing the chat UI.

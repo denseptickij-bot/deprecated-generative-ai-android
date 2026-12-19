@@ -21,6 +21,8 @@ import androidx.lifecycle.viewModelScope
 import com.google.ai.sample.ai.AiClient
 import com.google.ai.sample.ai.AiMessage
 import com.google.ai.sample.ai.AiRole
+import com.google.ai.sample.ai.AgentLanguage
+import com.google.ai.sample.ai.UniversalAiAgent
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -30,8 +32,16 @@ class ChatViewModel(
     private val aiClient: AiClient
 ) : ViewModel() {
     private val history = mutableListOf(
-        AiMessage(AiRole.USER, "Hello, I have 2 dogs in my house."),
-        AiMessage(AiRole.MODEL, "Great to meet you. What would you like to know?")
+        when (UniversalAiAgent.detectEnvironment().language) {
+            AgentLanguage.UKRAINIAN -> AiMessage(
+                AiRole.MODEL,
+                "Привіт! Я допоможу налаштувати мережу, інтегрувати середовища та налагодити помилки."
+            )
+            AgentLanguage.ENGLISH -> AiMessage(
+                AiRole.MODEL,
+                "Hello! I can help with networking, environment integration, and debugging."
+            )
+        }
     )
 
     private val _uiState: MutableStateFlow<ChatUiState> =
@@ -62,7 +72,14 @@ class ChatViewModel(
 
         viewModelScope.launch {
             try {
-                val response = aiClient.chat(history)
+                val preparedHistory = history.mapIndexed { index, message ->
+                    if (index == history.lastIndex && message.role == AiRole.USER) {
+                        message.copy(text = UniversalAiAgent.preparePrompt(message.text))
+                    } else {
+                        message
+                    }
+                }
+                val response = aiClient.chat(preparedHistory)
 
                 _uiState.value.replaceLastPendingMessage()
                 history.add(AiMessage(AiRole.MODEL, response))
@@ -77,7 +94,7 @@ class ChatViewModel(
                 _uiState.value.replaceLastPendingMessage()
                 _uiState.value.addMessage(
                     ChatMessage(
-                        text = e.localizedMessage,
+                        text = UniversalAiAgent.diagnosticMessage(e),
                         participant = Participant.ERROR
                     )
                 )
